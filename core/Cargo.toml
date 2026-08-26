@@ -96,5 +96,9 @@ jpegxr = ["dep:jpegxr", "ruffle_render/jpegxr", "lzma"]
 default_font = []
 serde = ["serde/derive"]
 
-[build-dependencies]
-build_playerglobal = { path = "build_playerglobal" }
+# No build-dependencies.
+#
+# `build_playerglobal` compiled the ActionScript standard library here and is
+# gone; build.rs installs a committed one instead. It took `rascal` and the
+# published `swf 0.2.2` out of the graph with it, which is what lets this crate
+# be vendored — see build.rs.
