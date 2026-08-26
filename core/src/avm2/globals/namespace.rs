@@ -24,7 +24,8 @@ pub fn namespace_constructor<'gc>(
         1 => {
             // These cases only activate with exactly one argument passed
             match args.get_value(0) {
-                Value::Object(o) if let Some(qname) = o.as_qname_object() => {
+                Value::Object(o) if o.as_qname_object().is_some() => {
+                    let qname = o.as_qname_object().expect("checked by the guard above");
                     let uri = qname.uri(activation.strings());
                     let ns = uri.map_or_else(Namespace::any, |uri| {
                         Namespace::package(uri, api_version, activation.strings())
@@ -35,7 +36,8 @@ pub fn namespace_constructor<'gc>(
                     };
                     (prefix, ns)
                 }
-                Value::Object(o) if let Some(ns) = o.as_namespace_object() => {
+                Value::Object(o) if o.as_namespace_object().is_some() => {
+                    let ns = o.as_namespace_object().expect("checked by the guard above");
                     (ns.prefix(), ns.namespace())
                 }
                 val => {

@@ -44,10 +44,16 @@ pub fn q_name_constructor<'gc>(
         let api_version = activation.avm2().root_api_version;
 
         let namespace = match ns_arg {
-            Value::Object(o) if let Some(ns) = o.as_namespace_object() => Some(ns.namespace()),
-            Value::Object(o) if let Some(qname) = o.as_qname_object() => qname
-                .uri(activation.strings())
-                .map(|uri| Namespace::package(uri, ApiVersion::AllVersions, activation.strings())),
+            Value::Object(o) if o.as_namespace_object().is_some() => {
+                let ns = o.as_namespace_object().expect("checked by the guard above");
+    Some(ns.namespace())
+            }
+            Value::Object(o) if o.as_qname_object().is_some() => {
+                let qname = o.as_qname_object().expect("checked by the guard above");
+    qname
+                    .uri(activation.strings())
+                    .map(|uri| Namespace::package(uri, ApiVersion::AllVersions, activation.strings()))
+            }
             Value::Null => None,
             Value::Undefined => Some(Namespace::package(
                 istr!(""),
@@ -63,7 +69,8 @@ pub fn q_name_constructor<'gc>(
 
         // Parse the local name
         let local_name = match local_arg {
-            Value::Object(o) if let Some(qname) = o.as_qname_object() => {
+            Value::Object(o) if o.as_qname_object().is_some() => {
+                let qname = o.as_qname_object().expect("checked by the guard above");
                 qname.local_name(activation.strings())
             }
             Value::Undefined => istr!(""),

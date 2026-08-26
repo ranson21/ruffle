@@ -246,9 +246,9 @@ pub fn set_name<'gc>(
     let name = match args.get_value(0) {
         // 2. If (Type(name) is Object) and (name.[[Class]] == "QName") and (name.uri == null)
         Value::Object(o)
-            if let Some(qname) = o.as_qname_object()
-                && qname.is_any_namespace() =>
+            if o.as_qname_object().is_some_and(|qname| qname.is_any_namespace()) =>
         {
+            let qname = o.as_qname_object().expect("checked by the guard above");
             // a. Let name = name.localName
             qname.local_name(activation.strings()).into()
         }

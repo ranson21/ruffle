@@ -24,7 +24,8 @@ pub fn init<'gc>(
     if let Some(mut regexp) = this.as_regexp_mut(activation.gc()) {
         let source = match args.get_value(0) {
             Value::Undefined => istr!(""),
-            Value::Object(o) if let Some(re) = o.as_regexp_object() => {
+            Value::Object(o) if o.as_regexp_object().is_some() => {
+                let re = o.as_regexp_object().expect("checked by the guard above");
                 if !matches!(args.get_value(1), Value::Undefined) {
                     return Err(make_error_1100(activation));
                 }

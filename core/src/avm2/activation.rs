@@ -1851,7 +1851,10 @@ impl<'a, 'gc> Activation<'a, 'gc> {
         let base_class = base_value.coerce_to_type(self, class_class)?;
 
         let base_class = match base_class {
-            Value::Object(o) if let Some(class_obj) = o.as_class_object() => Some(class_obj),
+            Value::Object(o) if o.as_class_object().is_some() => {
+                let class_obj = o.as_class_object().expect("checked by the guard above");
+    Some(class_obj)
+            }
             Value::Null => None,
             _ => unreachable!("Coercion to Class must return Class or null"),
         };
@@ -2699,8 +2702,14 @@ impl<'a, 'gc> Activation<'a, 'gc> {
     fn op_esc_elem(&mut self) -> Result<(), Error<'gc>> {
         // We explicitly call toXMLString on Xml/XmlListObject since the toString of these objects have special handling for simple content, which is not used here.
         let r = match self.pop_stack() {
-            Value::Object(o) if let Some(x) = o.as_xml_object() => x.as_xml_string(self),
-            Value::Object(o) if let Some(x) = o.as_xml_list_object() => x.as_xml_string(self),
+            Value::Object(o) if o.as_xml_object().is_some() => {
+                let x = o.as_xml_object().expect("checked by the guard above");
+    x.as_xml_string(self)
+            }
+            Value::Object(o) if o.as_xml_list_object().is_some() => {
+                let x = o.as_xml_list_object().expect("checked by the guard above");
+    x.as_xml_string(self)
+            }
             // contrary to the avmplus documentation, this escapes the value on the top of the stack using EscapeElementValue from ECMA-357 *NOT* EscapeAttributeValue.
             x => AvmString::new(self.gc(), escape_element_value(x.coerce_to_string(self)?)),
         };

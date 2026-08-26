@@ -82,7 +82,8 @@ pub trait ParametersExt<'gc> {
     fn try_get_function(&self, index: usize) -> Option<FunctionObject<'gc>> {
         match self.get_value(index) {
             Value::Null => None,
-            Value::Object(o) if let Some(function_object) = o.as_function_object() => {
+            Value::Object(o) if o.as_function_object().is_some() => {
+                let function_object = o.as_function_object().expect("checked by the guard above");
                 Some(function_object)
             }
             _ => panic!("Expected FunctionObject or null as parameter"),
