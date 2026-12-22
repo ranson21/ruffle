@@ -207,3 +207,10 @@ lto = "off"
 incremental = true
 # Right between the defaults of 16 and 256, for crate fragment caching.
 codegen-units = 64
+
+# Apex: gc-arena 0.7.0 uses a pointer method that is unstable on the Rust 1.88
+# that builds the console image. third_party/gc-arena is that release with the
+# one line changed. A `[patch]` only applies from the top of a build, so Apex's
+# own workspace repeats this, pointing at this repository.
+[patch.crates-io]
+gc-arena = { path = "third_party/gc-arena" }
