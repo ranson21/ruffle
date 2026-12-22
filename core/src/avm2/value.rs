@@ -597,7 +597,10 @@ impl<'gc> Value<'gc> {
     /// the original value.
     pub fn try_promote_number(self) -> Self {
         match self {
-            Value::Number(n) if let Some(i) = try_promote_f64(n) => Value::Integer(i),
+            Value::Number(n) if try_promote_f64(n).is_some() => {
+                let i = try_promote_f64(n).expect("checked by the guard above");
+    Value::Integer(i)
+            }
             _ => self,
         }
     }
@@ -1525,10 +1528,12 @@ impl<'gc> Value<'gc> {
         args: FunctionArgs<'_, 'gc>,
     ) -> Result<Value<'gc>, Error<'gc>> {
         match self {
-            Value::Object(o) if let Some(class_object) = o.as_class_object() => {
+            Value::Object(o) if o.as_class_object().is_some() => {
+                let class_object = o.as_class_object().expect("checked by the guard above");
                 class_object.call(activation, args)
             }
-            Value::Object(o) if let Some(function_object) = o.as_function_object() => {
+            Value::Object(o) if o.as_function_object().is_some() => {
+                let function_object = o.as_function_object().expect("checked by the guard above");
                 function_object.call(activation, receiver, args)
             }
             _ => Err(make_error_1006(activation)),
@@ -1541,10 +1546,12 @@ impl<'gc> Value<'gc> {
         args: FunctionArgs<'_, 'gc>,
     ) -> Result<Value<'gc>, Error<'gc>> {
         match self {
-            Value::Object(o) if let Some(class_object) = o.as_class_object() => {
+            Value::Object(o) if o.as_class_object().is_some() => {
+                let class_object = o.as_class_object().expect("checked by the guard above");
                 class_object.construct_with_args(activation, args)
             }
-            Value::Object(o) if let Some(function_object) = o.as_function_object() => {
+            Value::Object(o) if o.as_function_object().is_some() => {
+                let function_object = o.as_function_object().expect("checked by the guard above");
                 function_object.construct(activation, args).map(Into::into)
             }
             _ => Err(make_error_1007(activation)),

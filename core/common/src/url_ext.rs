@@ -24,18 +24,28 @@ pub trait UrlExt: Sized {
 impl UrlExt for Url {
     fn from_local_file_path(path: &Path) -> Option<Self> {
         // `Url::from_file_path` is only available on these targets (e.g. not on web).
-        cfg_select! {
-            any(
-                unix,
-                windows,
-                target_os = "redox",
-                target_os = "wasi",
-                target_os = "hermit"
-            ) => Url::from_file_path(path).ok(),
-            _ => {
-                let _ = path;
-                None
-            }
+        // Rewritten from `cfg_select!` by scripts/ruffle/destabilise.py: the
+        // macro is unstable (rust#115585). Same two arms, as a `#[cfg]` pair.
+        #[cfg(any(
+            unix,
+            windows,
+            target_os = "redox",
+            target_os = "wasi",
+            target_os = "hermit"
+        ))]
+        {
+            Url::from_file_path(path).ok()
+        }
+        #[cfg(not(any(
+            unix,
+            windows,
+            target_os = "redox",
+            target_os = "wasi",
+            target_os = "hermit"
+        )))]
+        {
+            let _ = path;
+            None
         }
     }
 
@@ -48,18 +58,28 @@ impl UrlExt for Url {
 
     fn to_file_path_ignoring_scheme(&self) -> Option<PathBuf> {
         // `Url::to_file_path` is only available on these targets (e.g. not on web).
-        cfg_select! {
-            any(
-                unix,
-                windows,
-                target_os = "redox",
-                target_os = "wasi",
-                target_os = "hermit"
-            ) => {
-                #[expect(clippy::disallowed_methods)]
-                Url::to_file_path(self).ok()
-            }
-            _ => None,
+        // Rewritten from `cfg_select!` by scripts/ruffle/destabilise.py: the
+        // macro is unstable (rust#115585). Same two arms, as a `#[cfg]` pair.
+        #[cfg(any(
+            unix,
+            windows,
+            target_os = "redox",
+            target_os = "wasi",
+            target_os = "hermit"
+        ))]
+        {
+            #[expect(clippy::disallowed_methods)]
+            Url::to_file_path(self).ok()
+        }
+        #[cfg(not(any(
+            unix,
+            windows,
+            target_os = "redox",
+            target_os = "wasi",
+            target_os = "hermit"
+        )))]
+        {
+            None
         }
     }
 }

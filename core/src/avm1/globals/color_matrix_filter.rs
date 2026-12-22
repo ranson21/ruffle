@@ -61,8 +61,12 @@ impl<'gc> ColorMatrixFilter<'gc> {
     }
 
     fn matrix(self, activation: &mut Activation<'_, 'gc>) -> Value<'gc> {
-        // Use `.as_array_of_cells()` to avoid a copy out of the `Cell`.
-        let matrix = self.0.matrix.as_array_of_cells();
+        // Rewritten from `.as_array_of_cells()` by
+        // scripts/ruffle/destabilise.py: that is unstable below 1.92
+        // (rust#88248) and `as_slice_of_cells` has been stable since 1.37.
+        // Still no copy out of the `Cell` — the array reference unsizes.
+        let matrix: &std::cell::Cell<[f32]> = &self.0.matrix;
+        let matrix = matrix.as_slice_of_cells();
 
         ArrayBuilder::new(activation)
             .with(matrix.iter().map(|v| v.get().into()))

@@ -45,7 +45,10 @@ impl PixelBenderTypeExt for PixelBenderType {
         }
 
         let array_storage = match value {
-            Value::Object(o) if let Some(array) = o.as_array_object() => Some(array.storage()),
+            Value::Object(o) if o.as_array_object().is_some() => {
+                let array = o.as_array_object().expect("checked by the guard above");
+    Some(array.storage())
+            }
             Value::Null => None,
             _ => unreachable!("value should be an array"),
         };

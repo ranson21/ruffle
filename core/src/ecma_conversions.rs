@@ -40,18 +40,10 @@ pub fn f64_to_wrapping_u32(n: f64) -> u32 {
 /// Converts an `f64` to an `i32` with ECMAScript `ToInt32` wrapping behavior.
 /// The value will be wrapped in the range [-2^31, 2^31).
 pub fn f64_to_wrapping_i32(n: f64) -> i32 {
-    cfg_select! {
-        target_arch = "aarch64" => {
-            if std::arch::is_aarch64_feature_detected!("jsconv") {
-                // SAFETY: the `jsconv` target feature was just verified to be available above,
-                // so the `fjcvtzs` instruction used by `__jcvt` is available.
-                unsafe { std::arch::aarch64::__jcvt(n) }
-            } else {
-                f64_to_wrapping_i32_generic(n)
-            }
-        }
-        _ => f64_to_wrapping_i32_generic(n),
-    }
+    // Rewritten from `cfg_select!` by scripts/ruffle/destabilise.py: the macro
+    // is unstable (rust#115585) and Apex targets x86_64, where this is the arm
+    // that was always taken.
+    f64_to_wrapping_i32_generic(n)
 }
 
 fn f64_to_wrapping_i32_generic(n: f64) -> i32 {
